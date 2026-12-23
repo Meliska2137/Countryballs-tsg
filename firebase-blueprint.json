@@ -1,0 +1,181 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private player profile, wallet balance, daily reward tracking, and owned card counts.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Public player nickname shown on market listings.",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "coins": {
+          "type": "integer",
+          "description": "Current virtual coin balance."
+        },
+        "candyCanes": {
+          "type": "integer",
+          "description": "Current seasonal candy cane currency balance for Christmas boosters (0 to 1000000)."
+        },
+        "lastCandyGameAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last candy cane mini-game or quiz reward claim."
+        },
+        "packsOpened": {
+          "type": "integer",
+          "description": "Total number of booster packs opened by the player."
+        },
+        "lastDailyClaimDay": {
+          "type": "string",
+          "description": "UTC date string (YYYY-MM-DD) of the last daily 200-coin claim, or empty string if never claimed.",
+          "maxLength": 10,
+          "pattern": "^(\\d{4}-\\d{2}-\\d{2})?$"
+        },
+        "lastAction": {
+          "type": "string",
+          "description": "Last economy action performed for strict rule-level validation.",
+          "enum": [
+            "signup",
+            "daily",
+            "booster",
+            "xmas_booster",
+            "xmas_bonus",
+            "candy_game",
+            "candy_exchange",
+            "shop_buy",
+            "shop_sell",
+            "market_list",
+            "market_buy",
+            "market_cancel",
+            "market_claim"
+          ]
+        },
+        "lastRefId": {
+          "type": "string",
+          "description": "Referenced market listing ID for atomic cross-document actions, or empty string.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]*$"
+        },
+        "counts": {
+          "type": "object",
+          "description": "Map of cardId to owned integer copy count (max 120 entries)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the account profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest profile update."
+        }
+      },
+      "required": [
+        "ownerId",
+        "displayName",
+        "coins",
+        "packsOpened",
+        "lastDailyClaimDay",
+        "lastAction",
+        "lastRefId",
+        "counts",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MarketListing": {
+      "title": "MarketListing",
+      "description": "Public player-to-player card listing in the Countryballs TCG marketplace.",
+      "type": "object",
+      "properties": {
+        "sellerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the seller.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sellerName": {
+          "type": "string",
+          "description": "Public display name of the seller (no email/PII).",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "cardId": {
+          "type": "string",
+          "description": "Catalog identifier of the listed card.",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "price": {
+          "type": "integer",
+          "description": "Asking price in coins (10 to 10000)."
+        },
+        "status": {
+          "type": "string",
+          "description": "Lifecycle status of the listing.",
+          "enum": ["active", "sold", "cancelled"]
+        },
+        "buyerId": {
+          "type": "string",
+          "description": "UID of the buyer once sold, or empty string.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]*$"
+        },
+        "buyerName": {
+          "type": "string",
+          "description": "Public display name of the buyer once sold, or empty string.",
+          "maxLength": 60
+        },
+        "payoutClaimed": {
+          "type": "boolean",
+          "description": "Whether the seller has claimed the coin payout for a sold listing."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the listing was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest listing update."
+        }
+      },
+      "required": [
+        "sellerId",
+        "sellerName",
+        "cardId",
+        "price",
+        "status",
+        "buyerId",
+        "buyerName",
+        "payoutClaimed",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-only player profile, coin wallet, daily reward date, and card inventory counts."
+    },
+    "/marketListings/{listingId}": {
+      "schema": { "$ref": "#/entities/MarketListing" },
+      "description": "Shared player-to-player marketplace listings with atomic escrow-free buy/cancel/claim workflows."
+    }
+  }
+}

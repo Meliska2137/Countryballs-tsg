@@ -1,0 +1,6 @@
+{
+  "name": "Bitwa Narodów — Karcianka CountryHumans",
+  "description": "Taktyczna gra karciana w świecie CountryHumans. Poprowadź Polskę i sojuszników do zwycięstwa na stole sztabowym.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,876 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Oswald", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-velvet: #0d0f13;
+  --color-slate-table: #151820;
+  --color-crimson: #c81e2b;
+  --color-crimson-deep: #8b121c;
+  --color-brass: #d4af37;
+  --color-brass-light: #f3dc8a;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: #0d0f13;
+    color: #f4f1ea;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+/* Velvet collector tabletop texture */
+.table-surface {
+  background-color: #0d0f13;
+  background-image:
+    radial-gradient(ellipse 80% 55% at 50% 42%, rgba(162, 26, 38, 0.14) 0%, rgba(20, 22, 30, 0.45) 52%, rgba(13, 15, 19, 1) 100%),
+    radial-gradient(circle at 20% 80%, rgba(212, 175, 55, 0.05) 0%, transparent 40%),
+    repeating-linear-gradient(
+      45deg,
+      rgba(255, 255, 255, 0.012) 0px,
+      rgba(255, 255, 255, 0.012) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+}
+
+/* 3D Perspective utilities */
+.perspective-1200 {
+  perspective: 1200px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* Foil pack metallic crimp ridges */
+.foil-crimp {
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.42) 0px,
+      rgba(0, 0, 0, 0.42) 2px,
+      rgba(255, 255, 255, 0.18) 2px,
+      rgba(255, 255, 255, 0.18) 4px
+    ),
+    linear-gradient(
+      180deg,
+      #8e1b26 0%,
+      #5d0d15 50%,
+      #a82430 100%
+    );
+}
+
+/* Inner silver-crimson metallic foil lining visible when torn open */
+.foil-inner-lining {
+  background:
+    linear-gradient(
+      90deg,
+      #2a2422 0%,
+      #7c6c56 18%,
+      #f6e5b8 48%,
+      #8a7358 78%,
+      #231b1a 100%
+    );
+}
+
+/* Jagged torn top edge for the opened pack front */
+.jagged-top-edge {
+  clip-path: polygon(
+    0% 100%, 0% 42%, 4% 12%, 8% 48%, 13% 6%, 18% 44%, 23% 14%, 28% 52%,
+    33% 10%, 38% 40%, 43% 4%, 48% 46%, 53% 12%, 58% 48%, 63% 6%, 68% 42%,
+    73% 14%, 78% 50%, 83% 8%, 88% 44%, 93% 12%, 97% 46%, 100% 18%, 100% 100%
+  );
+}
+
+/* Foil cylindrical pack shading */
+.pack-foil-body {
+  background:
+    linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.48) 0%,
+      rgba(255, 255, 255, 0.12) 12%,
+      rgba(255, 255, 255, 0.02) 32%,
+      rgba(0, 0, 0, 0.06) 50%,
+      rgba(255, 255, 255, 0.14) 76%,
+      rgba(255, 255, 255, 0.04) 88%,
+      rgba(0, 0, 0, 0.55) 100%
+    ),
+    radial-gradient(ellipse at 50% 42%, #be1d2d 0%, #6f0f19 52%, #24070c 100%);
+}
+
+/* Upcoming Series 2 mystery booster foil (midnight steel + antique brass) */
+.foil-crimp-soon {
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.45) 0px,
+      rgba(0, 0, 0, 0.45) 2px,
+      rgba(255, 255, 255, 0.16) 2px,
+      rgba(255, 255, 255, 0.16) 4px
+    ),
+    linear-gradient(
+      180deg,
+      #273247 0%,
+      #161c29 50%,
+      #34425c 100%
+    );
+}
+
+.pack-foil-body-soon {
+  background:
+    linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.5) 0%,
+      rgba(255, 255, 255, 0.11) 14%,
+      rgba(255, 255, 255, 0.02) 34%,
+      rgba(0, 0, 0, 0.08) 52%,
+      rgba(255, 255, 255, 0.13) 76%,
+      rgba(255, 255, 255, 0.04) 88%,
+      rgba(0, 0, 0, 0.58) 100%
+    ),
+    radial-gradient(ellipse at 50% 42%, #2a3a58 0%, #161f31 54%, #0c1018 100%);
+}
+
+/* Festive Christmas booster foil (deep pine green, cranberry crimson & warm gold) */
+.foil-crimp-xmas {
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.42) 0px,
+      rgba(0, 0, 0, 0.42) 2px,
+      rgba(255, 240, 200, 0.2) 2px,
+      rgba(255, 240, 200, 0.2) 4px
+    ),
+    linear-gradient(
+      180deg,
+      #145238 0%,
+      #0c3322 50%,
+      #9c1b28 100%
+    );
+}
+
+.pack-foil-body-xmas {
+  background:
+    linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.48) 0%,
+      rgba(255, 245, 220, 0.13) 14%,
+      rgba(255, 255, 255, 0.02) 34%,
+      rgba(0, 0, 0, 0.06) 52%,
+      rgba(255, 232, 163, 0.14) 76%,
+      rgba(255, 255, 255, 0.04) 88%,
+      rgba(0, 0, 0, 0.55) 100%
+    ),
+    radial-gradient(ellipse at 50% 38%, #1d6b47 0%, #11402b 46%, #4c1118 82%, #1d080b 100%);
+}
+
+/* Animated diagonal glint across sealed pack */
+@keyframes packGlint {
+  0%, 100% {
+    transform: translateX(-140%) skewX(-22deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.48;
+  }
+  55% {
+    transform: translateX(220%) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+.pack-glint {
+  animation: packGlint 5.0s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes packFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+.pack-float {
+  animation: packFloat 4.4s ease-in-out infinite;
+}
+
+/* Subtle tension tremble while ripping the strip */
+@keyframes packTensionShake {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotateZ(0deg);
+  }
+  25% {
+    transform: translate3d(-1.5px, 1px, 0) rotateZ(-0.5deg);
+  }
+  50% {
+    transform: translate3d(1.5px, -1px, 0) rotateZ(0.5deg);
+  }
+  75% {
+    transform: translate3d(-1px, -1px, 0) rotateZ(-0.3deg);
+  }
+}
+
+.animate-pack-tension {
+  animation: packTensionShake 120ms linear infinite;
+}
+
+/* Stage micro-impact shake on pack pop */
+@keyframes stageImpact {
+  0% { transform: translate3d(0, 0, 0); }
+  15% { transform: translate3d(-6px, 4px, 0) rotateZ(-0.7deg); }
+  30% { transform: translate3d(6px, -4px, 0) rotateZ(0.6deg); }
+  45% { transform: translate3d(-4px, 3px, 0) rotateZ(-0.3deg); }
+  65% { transform: translate3d(3px, -2px, 0); }
+  85% { transform: translate3d(-1px, 1px, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+.animate-stage-impact {
+  animation: stageImpact 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* 3D curled peel-away of the torn top foil strip (pivots on right hinge, peels left-to-right) */
+@keyframes tearTopPeel {
+  0% {
+    transform: translate3d(12px, -9px, 12px) rotateX(-16deg) rotateZ(10deg);
+    opacity: 1;
+  }
+  26% {
+    transform: translate3d(58px, -42px, 40px) rotateX(-28deg) rotateZ(20deg) scale(1.02);
+    opacity: 1;
+  }
+  62% {
+    transform: translate3d(185px, -118px, 72px) rotateX(-54deg) rotateZ(36deg) scale(0.92);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(340px, -210px, 100px) rotateX(-78deg) rotateZ(52deg) scale(0.76);
+    opacity: 0;
+  }
+}
+
+.animate-tear-top-3d {
+  animation: tearTopPeel 0.72s cubic-bezier(0.22, 0.85, 0.36, 1) forwards;
+}
+
+/* Golden-crimson light beam erupting upward from the open pouch */
+@keyframes lightShaftErupt {
+  0% {
+    transform: translateX(-50%) scaleY(0.1) scaleX(0.45);
+    opacity: 0;
+  }
+  22% {
+    transform: translateX(-50%) scaleY(1.08) scaleX(1);
+    opacity: 1;
+  }
+  68% {
+    transform: translateX(-50%) scaleY(1.25) scaleX(1.35);
+    opacity: 0.72;
+  }
+  100% {
+    transform: translateX(-50%) scaleY(1.4) scaleX(1.65);
+    opacity: 0;
+  }
+}
+
+.animate-light-shaft {
+  animation: lightShaftErupt 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Pack body slightly dips to give recoil, then drops & fades after card clears the rim */
+@keyframes packOpenAndRetire {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1) rotateX(0deg);
+    opacity: 1;
+  }
+  14% {
+    transform: translate3d(0, 26px, -10px) scale(1.02, 0.96) rotateX(4deg);
+    opacity: 1;
+  }
+  30% {
+    transform: translate3d(0, 74px, -16px) scale(0.99) rotateX(6deg);
+    opacity: 1;
+  }
+  62% {
+    transform: translate3d(0, 96px, -24px) scale(0.96) rotateX(10deg);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate3d(0, 290px, -90px) scale(0.82) rotateX(28deg);
+    opacity: 0;
+  }
+}
+
+.animate-pack-retire {
+  animation: packOpenAndRetire 1.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Card slides physically upward out from INSIDE the open foil pouch, then centers & scales up */
+@keyframes cardPullFromPack {
+  0% {
+    transform: translate3d(0, 38px, -10px) scale(0.76) rotateZ(-2deg);
+    opacity: 0.95;
+  }
+  20% {
+    transform: translate3d(0, -14px, 0px) scale(0.79) rotateZ(-1deg);
+    opacity: 1;
+  }
+  56% {
+    transform: translate3d(0, -152px, 34px) scale(0.88) rotateZ(1.5deg);
+    opacity: 1;
+  }
+  78% {
+    transform: translate3d(0, -26px, 50px) scale(1.04) rotateZ(-0.5deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(0, 0px, 0px) scale(1) rotateZ(0deg);
+    opacity: 1;
+  }
+}
+
+.animate-card-pull {
+  animation: cardPullFromPack 1.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Gentle breathing halo behind the face-down card waiting to be flipped */
+@keyframes revealHaloBreath {
+  0%, 100% {
+    transform: scale(0.96);
+    opacity: 0.52;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 0.92;
+  }
+}
+
+.animate-halo-breath {
+  animation: revealHaloBreath 2.4s ease-in-out infinite;
+}
+
+/* Brief blinding warm radial screen flash on pop & reveal */
+@keyframes radialFlash {
+  0% {
+    opacity: 0;
+    transform: scale(0.45);
+  }
+  18% {
+    opacity: 0.72;
+    transform: scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+
+.animate-radial-flash {
+  animation: radialFlash 0.62s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Heroic spin-flip reveal wrapper on card reveal moment */
+@keyframes heroRevealPunch {
+  0% {
+    transform: scale(1) translateY(0px);
+  }
+  16% {
+    transform: scale(0.92) translateY(10px);
+  }
+  48% {
+    transform: scale(1.12) translateY(-16px);
+  }
+  76% {
+    transform: scale(0.985) translateY(2px);
+  }
+  100% {
+    transform: scale(1) translateY(0px);
+  }
+}
+
+.animate-hero-punch {
+  animation: heroRevealPunch 0.86s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Sunburst rays shooting out on reveal */
+@keyframes burstRay {
+  0% {
+    transform: rotate(var(--ray-angle)) translateY(0) scaleY(0.15);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(var(--ray-angle)) translateY(-235px) scaleY(1.15);
+    opacity: 0;
+  }
+}
+
+.animate-burst-ray {
+  animation: burstRay 0.92s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Foil confetti / spark shards with tumble and gravity arc */
+@keyframes confettiShard {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(0.5);
+    opacity: 1;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(var(--sx), var(--sy), 0) rotate(var(--rot)) scale(0.15);
+    opacity: 0;
+  }
+}
+
+.animate-confetti {
+  animation: confettiShard 1.05s cubic-bezier(0.14, 0.88, 0.32, 1) forwards;
+}
+
+/* Expanding double shockwave ring */
+@keyframes gentlePulseRing {
+  0% {
+    transform: scale(0.55);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+}
+
+.animate-reveal-ring {
+  animation: gentlePulseRing 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-reveal-ring-delayed {
+  animation: gentlePulseRing 1.05s cubic-bezier(0.16, 1, 0.3, 1) 0.14s forwards;
+}
+
+/* Holographic flash streak sweeping across the revealed card */
+@keyframes holoSweepFlash {
+  0% {
+    transform: translateX(-160%) skewX(-24deg);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateX(220%) skewX(-24deg);
+    opacity: 0;
+  }
+}
+
+.animate-holo-sweep {
+  animation: holoSweepFlash 0.88s cubic-bezier(0.22, 1, 0.36, 1) 0.22s forwards;
+}
+
+/* Holographic rainbow prism overlay */
+.holo-foil {
+  background-image:
+    linear-gradient(
+      115deg,
+      transparent 16%,
+      rgba(255, 85, 85, 0.42) 32%,
+      rgba(255, 224, 102, 0.42) 44%,
+      rgba(105, 255, 200, 0.38) 56%,
+      rgba(110, 175, 255, 0.42) 68%,
+      rgba(220, 130, 255, 0.36) 80%,
+      transparent 94%
+    );
+  background-size: 260% 260%;
+  mix-blend-mode: color-dodge;
+}
+
+/* Subtle diagonal foil crosshatch sparkle */
+.holo-sparkle {
+  background-image:
+    repeating-linear-gradient(
+      125deg,
+      rgba(255, 255, 255, 0) 0px,
+      rgba(255, 255, 255, 0) 7px,
+      rgba(255, 232, 163, 0.16) 8px,
+      rgba(255, 255, 255, 0) 9px
+    ),
+    radial-gradient(circle at 22% 28%, rgba(255, 255, 255, 0.55) 0 1px, transparent 2px),
+    radial-gradient(circle at 74% 18%, rgba(255, 235, 165, 0.6) 0 1px, transparent 2px),
+    radial-gradient(circle at 52% 62%, rgba(255, 255, 255, 0.5) 0 1px, transparent 2px),
+    radial-gradient(circle at 84% 72%, rgba(255, 120, 130, 0.55) 0 1.2px, transparent 2.2px),
+    radial-gradient(circle at 16% 78%, rgba(255, 235, 165, 0.55) 0 1px, transparent 2px);
+  background-size: 100% 100%, 96px 96px, 120px 120px, 84px 84px, 110px 110px, 102px 102px;
+  mix-blend-mode: screen;
+}
+
+/* Brushed gold metallic border (crimson / II Rzeczpospolita) */
+.gold-card-frame {
+  background: linear-gradient(
+    135deg,
+    #f6e29c 0%,
+    #c99c2c 22%,
+    #f3df97 46%,
+    #9f7719 72%,
+    #e9cd72 90%,
+    #b78b24 100%
+  );
+}
+
+/* Brushed frost silver-lavender metallic border (frost / ZSRR) */
+.silver-card-frame {
+  background: linear-gradient(
+    135deg,
+    #f1ebff 0%,
+    #a895d1 24%,
+    #e8e0ff 48%,
+    #6c589a 74%,
+    #d2c4f2 92%,
+    #8874b5 100%
+  );
+}
+
+/* Brushed dark gunmetal steel metallic border (ash / III Rzesza) */
+.steel-card-frame {
+  background: linear-gradient(
+    135deg,
+    #b8c2ce 0%,
+    #525d6b 24%,
+    #98a4b3 48%,
+    #2b323d 74%,
+    #7e8999 90%,
+    #3d4552 100%
+  );
+}
+
+/* Brushed royal cobalt-sapphire metallic border (cobalt / Vichy France) */
+.cobalt-card-frame {
+  background: linear-gradient(
+    135deg,
+    #e5efff 0%,
+    #5a7eb8 22%,
+    #b8d0f2 46%,
+    #233b66 72%,
+    #7e9ed1 90%,
+    #31528a 100%
+  );
+}
+
+/* Brushed sakura rose-gold & deep jade metallic border (sakura / Empire of Japan) */
+.sakura-card-frame {
+  background: linear-gradient(
+    135deg,
+    #ffe6f1 0%,
+    #df7aa5 24%,
+    #ffd1e4 46%,
+    #1f5c59 74%,
+    #f2aecb 92%,
+    #2b706b 100%
+  );
+}
+
+/* Brushed emerald-green & antique-bronze metallic border (emerald / Kingdom of Italy) */
+.emerald-card-frame {
+  background: linear-gradient(
+    135deg,
+    #e6f5ea 0%,
+    #2c8a52 24%,
+    #f0d896 48%,
+    #0e522f 74%,
+    #b89342 92%,
+    #1d6e41 100%
+  );
+}
+
+/* Brushed British olive-khaki & weathered brass metallic border (khaki / United Kingdom) */
+.khaki-card-frame {
+  background: linear-gradient(
+    135deg,
+    #ebe6cf 0%,
+    #878b56 24%,
+    #d4c083 48%,
+    #3d4528 74%,
+    #a89c62 92%,
+    #525937 100%
+  );
+}
+
+/* Brushed copper-amber & midnight-navy metallic border (amber / United States) */
+.amber-card-frame {
+  background: linear-gradient(
+    135deg,
+    #ffecd1 0%,
+    #e07b2d 22%,
+    #ffd573 46%,
+    #1b2a4a 74%,
+    #d94f30 90%,
+    #2d4373 100%
+  );
+}
+
+/* Brushed Spanish saffron-gold & terracotta-umber metallic border (saffron / Spain) */
+.saffron-card-frame {
+  background: linear-gradient(
+    135deg,
+    #fff4b8 0%,
+    #e0a81b 24%,
+    #ffe066 46%,
+    #7a2018 74%,
+    #c98a12 90%,
+    #8f281c 100%
+  );
+}
+
+/* Brushed peacock turquoise-cyan & sunlit gold metallic border (turquoise / British Raj) */
+.turquoise-card-frame {
+  background: linear-gradient(
+    135deg,
+    #d6fffb 0%,
+    #189ba6 24%,
+    #ffe58f 48%,
+    #0b4f56 74%,
+    #2db8c4 90%,
+    #c48e1a 100%
+  );
+}
+
+/* Brushed indigo-ink & cinnabar-vermilion metallic border (cinnabar / Republic of China) */
+.cinnabar-card-frame {
+  background: linear-gradient(
+    135deg,
+    #ece6dc 0%,
+    #b53324 22%,
+    #52463d 48%,
+    #1e2e52 74%,
+    #d98d36 90%,
+    #7a1c16 100%
+  );
+}
+
+/* Brushed woven bamboo & orchid-violet metallic border (bamboo / French Indochina) */
+.bamboo-card-frame {
+  background: linear-gradient(
+    135deg,
+    #f9f3d2 0%,
+    #a8712c 24%,
+    #e0c2ff 48%,
+    #4f2787 74%,
+    #c28c3a 92%,
+    #6830a8 100%
+  );
+}
+
+/* Brushed Prinsenvlag copper-sienna, rose-tulip & Delft-navy metallic border (tulip / Dutch Colonial Empire) */
+.tulip-card-frame {
+  background: linear-gradient(
+    135deg,
+    #f7f2f4 0%,
+    #b85c2d 22%,
+    #c95772 46%,
+    #1d2e59 72%,
+    #a68846 90%,
+    #25386b 100%
+  );
+}
+
+/* Brushed dark pine-helmet & fiery maple-ember metallic border (maple / Canada) */
+.maple-card-frame {
+  background: linear-gradient(
+    135deg,
+    #f5b942 0%,
+    #c9401a 22%,
+    #284730 48%,
+    #1a2e20 72%,
+    #d96226 90%,
+    #3d1812 100%
+  );
+}
+
+/* Brushed Bohemian sapphire, poinsettia-scarlet & lime-leaf metallic border (bohemia / Czechoslovakia) */
+.bohemia-card-frame {
+  background: linear-gradient(
+    135deg,
+    #e9f5c6 0%,
+    #3b8c52 24%,
+    #1c449c 50%,
+    #c91f2f 76%,
+    #8ab848 92%,
+    #193b87 100%
+  );
+}
+
+/* Prismatic rainbow-gold border for rare Full Art cards */
+.fullart-card-frame {
+  background: linear-gradient(
+    135deg,
+    #fff3b8 0%,
+    #ff9a9e 18%,
+    #a8edea 36%,
+    #f6d365 54%,
+    #c3a6ff 72%,
+    #ffd194 88%,
+    #fff7d6 100%
+  );
+}
+
+/* Subtle etched geometric foil lines typical of Pokemon Full Art cards */
+.fullart-etch {
+  background-image:
+    repeating-linear-gradient(
+      45deg,
+      rgba(255, 255, 255, 0) 0px,
+      rgba(255, 255, 255, 0) 5px,
+      rgba(255, 244, 210, 0.14) 6px,
+      rgba(255, 255, 255, 0) 7px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(255, 255, 255, 0) 0px,
+      rgba(255, 255, 255, 0) 9px,
+      rgba(210, 190, 255, 0.11) 10px,
+      rgba(255, 255, 255, 0) 11px
+    );
+  mix-blend-mode: screen;
+}
+
+/* Celestial amethyst-sapphire-gold border for Mythic Full Art cards */
+@keyframes mythicFrameShift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.mythic-card-frame {
+  background: linear-gradient(
+    130deg,
+    #fff4c2 0%,
+    #f5b041 18%,
+    #c084fc 38%,
+    #38bdf8 56%,
+    #f472b6 74%,
+    #ffe08a 90%,
+    #fff7d6 100%
+  );
+  background-size: 260% 260%;
+  animation: mythicFrameShift 7s ease-in-out infinite;
+}
+
+.mythic-etch {
+  background-image:
+    repeating-conic-gradient(
+      from 0deg at 50% 42%,
+      rgba(255, 236, 179, 0.13) 0deg 6deg,
+      rgba(255, 255, 255, 0) 6deg 18deg
+    ),
+    repeating-linear-gradient(
+      30deg,
+      rgba(255, 255, 255, 0) 0px,
+      rgba(255, 255, 255, 0) 6px,
+      rgba(192, 132, 252, 0.14) 7px,
+      rgba(255, 255, 255, 0) 8px
+    );
+  mix-blend-mode: screen;
+}
+
+/* Smooth view transition on tab switch */
+@keyframes viewEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-view-enter {
+  animation: viewEnter 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Smooth slide-up for floating toast notifications */
+@keyframes toastEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(-50%, 14px, 0) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(-50%, 0, 0) scale(1);
+  }
+}
+
+.animate-toast-enter {
+  animation: toastEnter 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Subtle drifting warm-gold dust motes on the collector tabletop */
+@keyframes ambientMoteDrift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.14;
+  }
+  50% {
+    transform: translate3d(var(--mx, 14px), var(--my, -28px), 0) scale(1.25);
+    opacity: 0.55;
+  }
+}
+
+.animate-mote {
+  animation: ambientMoteDrift var(--md, 9s) ease-in-out var(--mdelay, 0s) infinite;
+}
+
+/* Subtle pedestal sheen beneath inspected cards */
+.pedestal-glow {
+  background: radial-gradient(ellipse 65% 40% at 50% 50%, rgba(243, 220, 138, 0.22) 0%, rgba(200, 30, 43, 0.08) 52%, transparent 80%);
+}
+
+/* Respect prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  .pack-glint,
+  .pack-float,
+  .animate-pack-tension,
+  .animate-stage-impact,
+  .animate-tear-top-3d,
+  .animate-light-shaft,
+  .animate-pack-retire,
+  .animate-card-pull,
+  .animate-halo-breath,
+  .animate-radial-flash,
+  .animate-hero-punch,
+  .animate-burst-ray,
+  .animate-confetti,
+  .animate-reveal-ring,
+  .animate-reveal-ring-delayed,
+  .animate-holo-sweep,
+  .animate-view-enter,
+  .animate-toast-enter,
+  .animate-mote,
+  .mythic-card-frame {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

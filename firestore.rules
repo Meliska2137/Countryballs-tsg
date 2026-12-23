@@ -1,0 +1,435 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---- Shared Primitive Helpers ----
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidNickname(name) {
+      return name is string && name.size() >= 1 && name.size() <= 60;
+    }
+
+    function utcDateString(t) {
+      return string(t.year()) + '-'
+        + (t.month() < 10 ? '0' : '') + string(t.month()) + '-'
+        + (t.day() < 10 ? '0' : '') + string(t.day());
+    }
+
+    function isValidCountsMap(m) {
+      return m is map && m.size() <= 120;
+    }
+
+    function isChristmasCardId(cardId) {
+      return cardId is string && cardId.matches('^xmas-.*');
+    }
+
+    function preservesChristmasCards(nextCounts, prevCounts) {
+      return nextCounts.get('xmas-pl-001', 0) >= prevCounts.get('xmas-pl-001', 0)
+        && nextCounts.get('xmas-eu-002', 0) >= prevCounts.get('xmas-eu-002', 0)
+        && nextCounts.get('xmas-un-003', 0) >= prevCounts.get('xmas-un-003', 0)
+        && nextCounts.get('xmas-sleigh-fa-004', 0) >= prevCounts.get('xmas-sleigh-fa-004', 0)
+        && nextCounts.get('xmas-un-fa-005', 0) >= prevCounts.get('xmas-un-fa-005', 0)
+        && nextCounts.get('xmas-jp-006', 0) >= prevCounts.get('xmas-jp-006', 0)
+        && nextCounts.get('xmas-zsrr-007', 0) >= prevCounts.get('xmas-zsrr-007', 0)
+        && nextCounts.get('xmas-ca-008', 0) >= prevCounts.get('xmas-ca-008', 0)
+        && nextCounts.get('xmas-ak-009', 0) >= prevCounts.get('xmas-ak-009', 0)
+        && nextCounts.get('xmas-na-010', 0) >= prevCounts.get('xmas-na-010', 0)
+        && nextCounts.get('xmas-usa-011', 0) >= prevCounts.get('xmas-usa-011', 0)
+        && nextCounts.get('xmas-aq-012', 0) >= prevCounts.get('xmas-aq-012', 0)
+        && nextCounts.get('xmas-eu-fa-013', 0) >= prevCounts.get('xmas-eu-fa-013', 0)
+        && nextCounts.get('xmas-jp-fa-014', 0) >= prevCounts.get('xmas-jp-fa-014', 0)
+        && nextCounts.get('xmas-zsrr-fa-015', 0) >= prevCounts.get('xmas-zsrr-fa-015', 0)
+        && nextCounts.get('xmas-na-fa-016', 0) >= prevCounts.get('xmas-na-fa-016', 0)
+        && nextCounts.get('xmas-usa-fa-017', 0) >= prevCounts.get('xmas-usa-fa-017', 0)
+        && nextCounts.get('xmas-aq-fa-018', 0) >= prevCounts.get('xmas-aq-fa-018', 0)
+        && nextCounts.get('xmas-eu-mythic-019', 0) >= prevCounts.get('xmas-eu-mythic-019', 0);
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasAll([
+          'ownerId',
+          'displayName',
+          'coins',
+          'packsOpened',
+          'lastDailyClaimDay',
+          'lastAction',
+          'lastRefId',
+          'counts',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'displayName',
+          'coins',
+          'candyCanes',
+          'lastCandyGameAt',
+          'packsOpened',
+          'lastDailyClaimDay',
+          'lastAction',
+          'lastRefId',
+          'counts',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.ownerId is string
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && isValidNickname(data.displayName)
+        && data.coins is int
+        && data.coins >= 0
+        && data.coins <= 1000000
+        && (!('candyCanes' in data) || (data.candyCanes is int && data.candyCanes >= 0 && data.candyCanes <= 1000000))
+        && (!('lastCandyGameAt' in data) || data.lastCandyGameAt is timestamp)
+        && data.packsOpened is int
+        && data.packsOpened >= 0
+        && data.packsOpened <= 1000000
+        && data.lastDailyClaimDay is string
+        && data.lastDailyClaimDay.size() <= 10
+        && data.lastDailyClaimDay.matches('^(\\d{4}-\\d{2}-\\d{2})?$')
+        && data.lastAction is string
+        && data.lastAction.size() <= 32
+        && data.lastAction in [
+          'signup',
+          'daily',
+          'booster',
+          'xmas_booster',
+          'xmas_bonus',
+          'candy_game',
+          'candy_exchange',
+          'shop_buy',
+          'shop_sell',
+          'market_list',
+          'market_buy',
+          'market_cancel',
+          'market_claim'
+        ]
+        && data.lastRefId is string
+        && data.lastRefId.size() <= 128
+        && data.lastRefId.matches('^[a-zA-Z0-9_\\-]*$')
+        && isValidCountsMap(data.counts)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidListing(data) {
+      return data.keys().hasAll([
+          'sellerId',
+          'sellerName',
+          'cardId',
+          'price',
+          'status',
+          'buyerId',
+          'buyerName',
+          'payoutClaimed',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'sellerId',
+          'sellerName',
+          'cardId',
+          'price',
+          'status',
+          'buyerId',
+          'buyerName',
+          'payoutClaimed',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.sellerId is string
+        && isValidId(data.sellerId)
+        && isValidNickname(data.sellerName)
+        && data.cardId is string
+        && data.cardId.size() >= 1
+        && data.cardId.size() <= 40
+        && data.cardId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.price is int
+        && data.price >= 10
+        && data.price <= 10000
+        && data.status is string
+        && data.status.size() <= 20
+        && data.status in ['active', 'sold', 'cancelled']
+        && data.buyerId is string
+        && data.buyerId.size() <= 128
+        && data.buyerId.matches('^[a-zA-Z0-9_\\-]*$')
+        && data.buyerName is string
+        && data.buyerName.size() <= 60
+        && data.payoutClaimed is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // ---- Users (strictly owner-only, zero PII stored) ----
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUser(incoming())
+        && incoming().coins == 300
+        && 'candyCanes' in incoming()
+        && incoming().candyCanes == 50
+        && incoming().packsOpened == 0
+        && incoming().lastDailyClaimDay == ''
+        && incoming().lastAction == 'signup'
+        && incoming().lastRefId == ''
+        && incoming().counts.size() == 0
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUser(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: Update display name only
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt'])
+          )
+          // Action 2: Daily +200 coins & +50 candy canes reward (once per UTC day)
+          || (
+            incoming().lastAction == 'daily'
+            && incoming().coins == existing().coins + 200
+            && 'candyCanes' in incoming()
+            && incoming().candyCanes == existing().get('candyCanes', 0) + 50
+            && incoming().lastDailyClaimDay == utcDateString(request.time)
+            && incoming().lastDailyClaimDay != existing().lastDailyClaimDay
+            && incoming().diff(existing()).affectedKeys().hasOnly(['coins', 'candyCanes', 'lastDailyClaimDay', 'lastAction', 'updatedAt'])
+          )
+          // Action 2b: One-time holiday welcome grant (+50 candy canes) for pre-existing accounts
+          || (
+            incoming().lastAction == 'xmas_bonus'
+            && !('candyCanes' in existing())
+            && 'candyCanes' in incoming()
+            && incoming().candyCanes == 50
+            && incoming().diff(existing()).affectedKeys().hasOnly(['candyCanes', 'lastAction', 'updatedAt'])
+          )
+          // Action 2c: Earn candy canes from festive mini-game or card quiz (1..30 per round, 10s cooldown)
+          || (
+            incoming().lastAction == 'candy_game'
+            && 'candyCanes' in incoming()
+            && incoming().candyCanes >= existing().get('candyCanes', 0) + 1
+            && incoming().candyCanes <= existing().get('candyCanes', 0) + 30
+            && 'lastCandyGameAt' in incoming()
+            && incoming().lastCandyGameAt == request.time
+            && (!('lastCandyGameAt' in existing()) || request.time >= existing().lastCandyGameAt + duration.value(10, 's'))
+            && incoming().diff(existing()).affectedKeys().hasOnly(['candyCanes', 'lastCandyGameAt', 'lastAction', 'updatedAt'])
+          )
+          // Action 2d: Exchange coins for candy canes (100 coins -> 25 candy canes)
+          || (
+            incoming().lastAction == 'candy_exchange'
+            && incoming().coins == existing().coins - 100
+            && 'candyCanes' in incoming()
+            && incoming().candyCanes == existing().get('candyCanes', 0) + 25
+            && incoming().diff(existing()).affectedKeys().hasOnly(['coins', 'candyCanes', 'lastAction', 'updatedAt'])
+          )
+          // Action 3: Open booster (-100 coins, +1 pack opened, card added to counts)
+          || (
+            incoming().lastAction == 'booster'
+            && incoming().coins == existing().coins - 100
+            && incoming().packsOpened == existing().packsOpened + 1
+            && incoming().counts != existing().counts
+            && preservesChristmasCards(incoming().counts, existing().counts)
+            && incoming().diff(existing()).affectedKeys().hasOnly(['coins', 'packsOpened', 'counts', 'lastAction', 'updatedAt'])
+          )
+          // Action 3b: Open Christmas booster (-50 candy canes, +1 pack opened, card added to counts)
+          || (
+            incoming().lastAction == 'xmas_booster'
+            && 'candyCanes' in incoming()
+            && incoming().candyCanes == existing().get('candyCanes', 0) - 50
+            && incoming().packsOpened == existing().packsOpened + 1
+            && incoming().counts != existing().counts
+            && preservesChristmasCards(incoming().counts, existing().counts)
+            && incoming().diff(existing()).affectedKeys().hasOnly(['candyCanes', 'packsOpened', 'counts', 'lastAction', 'updatedAt'])
+          )
+          // Action 4: Buy card from catalog market
+          || (
+            incoming().lastAction == 'shop_buy'
+            && incoming().coins <= existing().coins - 140
+            && incoming().counts != existing().counts
+            && preservesChristmasCards(incoming().counts, existing().counts)
+            && incoming().diff(existing()).affectedKeys().hasOnly(['coins', 'counts', 'lastAction', 'updatedAt'])
+          )
+          // Action 5: Sell owned non-Christmas card(s) to catalog market
+          || (
+            incoming().lastAction == 'shop_sell'
+            && incoming().coins > existing().coins
+            && incoming().coins <= existing().coins + 2500
+            && incoming().counts != existing().counts
+            && preservesChristmasCards(incoming().counts, existing().counts)
+            && incoming().diff(existing()).affectedKeys().hasOnly(['coins', 'counts', 'lastAction', 'updatedAt'])
+          )
+          // Action 6: List a card on the player-to-player market (atomic single-card decrement)
+          || (
+            incoming().lastAction == 'market_list'
+            && isValidId(incoming().lastRefId)
+            && !exists(/databases/$(database)/documents/marketListings/$(incoming().lastRefId))
+            && existsAfter(/databases/$(database)/documents/marketListings/$(incoming().lastRefId))
+            && getAfter(/databases/$(database)/documents/marketListings/$(incoming().lastRefId)).data.sellerId == userId
+            && getAfter(/databases/$(database)/documents/marketListings/$(incoming().lastRefId)).data.status == 'active'
+            && incoming().counts.diff(existing().counts).affectedKeys().hasOnly([getAfter(/databases/$(database)/documents/marketListings/$(incoming().lastRefId)).data.cardId])
+            && incoming().counts.get(getAfter(/databases/$(database)/documents/marketListings/$(incoming().lastRefId)).data.cardId, 0)
+               == existing().counts[getAfter(/databases/$(database)/documents/marketListings/$(incoming().lastRefId)).data.cardId] - 1
+            && incoming().diff(existing()).affectedKeys().hasOnly(['counts', 'lastAction', 'lastRefId', 'updatedAt'])
+          )
+          // Action 7: Buy an active listing from another player (atomic coin + single-card sync)
+          || (
+            incoming().lastAction == 'market_buy'
+            && isValidId(incoming().lastRefId)
+            && exists(/databases/$(database)/documents/marketListings/$(incoming().lastRefId))
+            && get(/databases/$(database)/documents/marketListings/$(incoming().lastRefId)).data.status == 'active'
+            && get(/databases/$(database)/documents/marketListings/$(incoming().lastRefId)).data.sellerId != userId
+            && getAfter(/databases/$(database)/documents/marketListings/$(incoming().lastRefId)).data.status == 'sold'
+            && getAfter(/databases/$(database)/documents/marketListings/$(incoming().lastRefId)).data.buyerId == userId
+            && incoming().coins == existing().coins - get(/databases/$(database)/documents/marketListings/$(incoming().lastRefId)).data.price
+            && incoming().counts.diff(existing().counts).affectedKeys().hasOnly([get(/databases/$(database)/documents/marketListings/$(incoming().lastRefId)).data.cardId])
+            && incoming().counts.get(get(/databases/$(database)/documents/marketListings/$(incoming().lastRefId)).data.cardId, 0)
+               == existing().counts.get(get(/databases/$(database)/documents/marketListings/$(incoming().lastRefId)).data.cardId, 0) + 1
+            && incoming().diff(existing()).affectedKeys().hasOnly(['coins', 'counts', 'lastAction', 'lastRefId', 'updatedAt'])
+          )
+          // Action 8: Cancel own active listing (atomic single-card return)
+          || (
+            incoming().lastAction == 'market_cancel'
+            && isValidId(incoming().lastRefId)
+            && exists(/databases/$(database)/documents/marketListings/$(incoming().lastRefId))
+            && get(/databases/$(database)/documents/marketListings/$(incoming().lastRefId)).data.sellerId == userId
+            && get(/databases/$(database)/documents/marketListings/$(incoming().lastRefId)).data.status == 'active'
+            && getAfter(/databases/$(database)/documents/marketListings/$(incoming().lastRefId)).data.status == 'cancelled'
+            && incoming().counts.diff(existing().counts).affectedKeys().hasOnly([get(/databases/$(database)/documents/marketListings/$(incoming().lastRefId)).data.cardId])
+            && incoming().counts.get(get(/databases/$(database)/documents/marketListings/$(incoming().lastRefId)).data.cardId, 0)
+               == existing().counts.get(get(/databases/$(database)/documents/marketListings/$(incoming().lastRefId)).data.cardId, 0) + 1
+            && incoming().diff(existing()).affectedKeys().hasOnly(['counts', 'lastAction', 'lastRefId', 'updatedAt'])
+          )
+          // Action 9: Claim payout from own sold listing once (atomic coin credit)
+          || (
+            incoming().lastAction == 'market_claim'
+            && isValidId(incoming().lastRefId)
+            && exists(/databases/$(database)/documents/marketListings/$(incoming().lastRefId))
+            && get(/databases/$(database)/documents/marketListings/$(incoming().lastRefId)).data.sellerId == userId
+            && get(/databases/$(database)/documents/marketListings/$(incoming().lastRefId)).data.status == 'sold'
+            && get(/databases/$(database)/documents/marketListings/$(incoming().lastRefId)).data.payoutClaimed == false
+            && getAfter(/databases/$(database)/documents/marketListings/$(incoming().lastRefId)).data.payoutClaimed == true
+            && incoming().coins == existing().coins + get(/databases/$(database)/documents/marketListings/$(incoming().lastRefId)).data.price
+            && incoming().diff(existing()).affectedKeys().hasOnly(['coins', 'lastAction', 'lastRefId', 'updatedAt'])
+          )
+        );
+
+      allow delete: if false;
+    }
+
+    // ---- Player-to-Player Market Listings (no PII stored) ----
+    match /marketListings/{listingId} {
+      allow get: if isSignedIn()
+        && isValidId(listingId)
+        && (
+          existing().status == 'active'
+          || existing().sellerId == request.auth.uid
+          || existing().buyerId == request.auth.uid
+        );
+
+      allow list: if isSignedIn()
+        && (
+          resource.data.status == 'active'
+          || resource.data.sellerId == request.auth.uid
+          || resource.data.buyerId == request.auth.uid
+        );
+
+      allow create: if isVerifiedUser()
+        && isValidId(listingId)
+        && isValidListing(incoming())
+        && !isChristmasCardId(incoming().cardId)
+        && incoming().sellerId == request.auth.uid
+        && incoming().status == 'active'
+        && incoming().buyerId == ''
+        && incoming().buyerName == ''
+        && incoming().payoutClaimed == false
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.counts.get(incoming().cardId, 0) >= 1
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.lastAction == 'market_list'
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.lastRefId == listingId
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(listingId)
+        && isValidListing(incoming())
+        && incoming().sellerId == existing().sellerId
+        && incoming().sellerName == existing().sellerName
+        && incoming().cardId == existing().cardId
+        && incoming().price == existing().price
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: Buy an active listing (buyer != seller, atomic wallet + inventory sync)
+          (
+            existing().status == 'active'
+            && existing().sellerId != request.auth.uid
+            && incoming().status == 'sold'
+            && incoming().buyerId == request.auth.uid
+            && isValidNickname(incoming().buyerName)
+            && incoming().payoutClaimed == false
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'buyerId', 'buyerName', 'payoutClaimed', 'updatedAt'])
+            && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.lastAction == 'market_buy'
+            && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.lastRefId == listingId
+            && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.updatedAt == request.time
+          )
+          // Action 2: Seller cancels own active listing (atomic card return)
+          || (
+            existing().status == 'active'
+            && existing().sellerId == request.auth.uid
+            && incoming().status == 'cancelled'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+            && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.lastAction == 'market_cancel'
+            && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.lastRefId == listingId
+            && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.updatedAt == request.time
+          )
+          // Action 3: Seller claims payout from own sold listing once (atomic coin credit)
+          || (
+            existing().status == 'sold'
+            && existing().payoutClaimed == false
+            && existing().sellerId == request.auth.uid
+            && incoming().payoutClaimed == true
+            && incoming().diff(existing()).affectedKeys().hasOnly(['payoutClaimed', 'updatedAt'])
+            && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.lastAction == 'market_claim'
+            && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.lastRefId == listingId
+            && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.updatedAt == request.time
+          )
+        );
+
+      allow delete: if false;
+    }
+  }
+}
